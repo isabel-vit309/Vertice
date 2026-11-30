@@ -1,13 +1,14 @@
 // Menu lateral dos portais do investidor e da startup. O botão "Sair" segue o padrão do
 // painel administrativo: no rodapé do menu no computador e no fim do menu no celular;
 // encerra a sessão e volta para o login do portal.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ComponentType } from "react";
-import { FiLogOut, FiMenu, FiX } from "react-icons/fi";
+import { FiLogOut, FiMenu, FiSettings, FiX } from "react-icons/fi";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import Logo from "../assests/VerticeLogo.png";
 import { clearSession, getSession } from "../services/session";
+import { sincronizarTemaDaConta } from "../services/theme";
 import type { Papel } from "../services/api";
 
 export type PortalNavItem = { label: string; icon: ComponentType<{ size?: number; "aria-hidden"?: boolean }>; href: string };
@@ -17,6 +18,7 @@ export default function PortalSidebar({
   home,
   loginPath,
   papel,
+  settingsPath,
   children,
 }: {
   navigation: PortalNavItem[];
@@ -26,12 +28,18 @@ export default function PortalSidebar({
   loginPath: string;
   /** O "Sair" só aparece para quem está logado neste portal (não nas telas de cadastro). */
   papel: Papel;
+  /** Página Configurações do portal (botão no rodapé do menu, junto do Sair). */
+  settingsPath?: string;
   children?: React.ReactNode;
 }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const loggedIn = getSession()?.papel === papel;
+
+  useEffect(() => {
+    if (loggedIn) sincronizarTemaDaConta();
+  }, [loggedIn]);
 
   const isActive = (href: string) => location.pathname === href || location.pathname.startsWith(`${href}/`);
 
@@ -59,6 +67,25 @@ export default function PortalSidebar({
         </Link>
       );
     });
+
+  const settingsControl = (mobile = false) => {
+    if (!loggedIn || !settingsPath) return null;
+    const active = isActive(settingsPath);
+    return (
+      <Link
+        to={settingsPath}
+        aria-current={active ? "page" : undefined}
+        onClick={() => mobile && setIsMobileMenuOpen(false)}
+        className={
+          mobile
+            ? `flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-[11px] transition hover:bg-[#FFF2EF] hover:text-[#EF5948] ${active ? "bg-[#FFF7F5] font-medium text-[#EF5948]" : "text-[#777777]"}`
+            : `absolute bottom-14 left-6 flex items-center gap-2.5 text-[11px] transition hover:text-[#EF5948] ${active ? "font-medium text-[#EF5948]" : "text-[#777777]"}`
+        }
+      >
+        <FiSettings size={14} aria-hidden="true" /> Configurações
+      </Link>
+    );
+  };
 
   const logoutControl = (mobile = false) =>
     loggedIn && (
@@ -95,6 +122,7 @@ export default function PortalSidebar({
         {isMobileMenuOpen && (
           <nav aria-label="Menu principal" className="space-y-1 border-t border-[#F0F0F0] px-3 py-3">
             {links(true)}
+            {settingsControl(true)}
             {logoutControl(true)}
           </nav>
         )}
@@ -107,6 +135,7 @@ export default function PortalSidebar({
         <nav aria-label="Menu principal" className="space-y-1 px-3">
           {links()}
         </nav>
+        {settingsControl()}
         {logoutControl()}
       </aside>
       {children}

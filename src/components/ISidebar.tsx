@@ -18,7 +18,7 @@ const navigation = [
 
 export default function ISidebar() {
   return (
-    <PortalSidebar navigation={navigation} home="/investors/startups" loginPath="/investors/login" papel="INVESTIDOR">
+    <PortalSidebar navigation={navigation} home="/investors/startups" loginPath="/investors/login" settingsPath="/investors/configuracoes" papel="INVESTIDOR">
       <NewMatchWatcher chatPath="/investors/mensagens" />
     </PortalSidebar>
   );

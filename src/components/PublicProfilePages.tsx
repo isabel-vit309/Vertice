@@ -7,6 +7,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import ISidebar from "./ISidebar";
 import SSidebar from "./SSidebar";
 import { InvestorProfileView } from "./InvestorProfile";
+import MessageButton from "./MessageButton";
 import { Breadcrumb, PageShell, StatusMessage } from "./ProfileUI";
 import { StartupProfileView } from "./StartupProfile";
 import { ApiError, api } from "../services/api";
@@ -47,7 +48,7 @@ export function PublicInvestorPage({ viewer }: { viewer: Viewer }) {
       <Breadcrumb parent="Timeline" href={`${base}/timeline`} current={data?.name ?? (error ? "Perfil" : "Carregando...")} />
       <StatusMessage error={error} />
       {!data && !error && <p role="status" className="text-sm text-[#777777]">Carregando perfil...</p>}
-      {data && <InvestorProfileView profile={data} />}
+      {data && <InvestorProfileView profile={data} actions={<MessageButton userId={data.userId} name={data.name} viewer={viewer} />} />}
     </PageShell>
   );
 }
@@ -60,7 +61,7 @@ export function PublicStartupPage() {
       <Breadcrumb parent="Timeline" href="/startups/timeline" current={data?.name ?? (error ? "Perfil" : "Carregando...")} />
       <StatusMessage error={error} />
       {!data && !error && <p role="status" className="text-sm text-[#777777]">Carregando perfil...</p>}
-      {data && <StartupProfileView profile={data} />}
+      {data && <StartupProfileView profile={data} actions={<MessageButton userId={data.userId} name={data.name} viewer="startup" />} />}
     </PageShell>
   );
 }

@@ -6,6 +6,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import ISidebar from "../../components/ISidebar";
 import { Breadcrumb, PageShell, StatusMessage } from "../../components/ProfileUI";
 import { StartupProfileView } from "../../components/StartupProfile";
+import MessageButton from "../../components/MessageButton";
 import GrowthDashboard from "../../components/growth/GrowthDashboard";
 import { ApiError, api } from "../../services/api";
 import type { GrowthDashboard as Dashboard, StartupProfile } from "../../services/api";
@@ -104,7 +105,11 @@ export default function StartupPerfil() {
             ))}
           </div>
           <div role="tabpanel" id={`painel-${tab}`} aria-labelledby={`aba-${tab}`}>
-            {tab === "perfil" ? <StartupProfileView profile={profile} /> : <GrowthTab startupId={id} />}
+            {tab === "perfil" ? (
+              <StartupProfileView profile={profile} actions={<MessageButton userId={profile.userId} name={profile.name} viewer="investor" />} />
+            ) : (
+              <GrowthTab startupId={id} />
+            )}
           </div>
         </>
       )}

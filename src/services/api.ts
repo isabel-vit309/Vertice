@@ -286,6 +286,79 @@ export type Conversation = {
   lastMessage: { text: string; type: string; sentAt: string; mine: boolean } | null;
   unread: number;
   hasPhoto: boolean;
+  /** CONEXAO: conexão firmada no matching. DIRETA: solicitação de mensagem aceita (sem convite de reunião). */
+  kind: "CONEXAO" | "DIRETA";
+};
+
+/* ------------------------------------------------ Configurações */
+
+export type AppSettings = {
+  theme: "CLARO" | "ESCURO";
+  acceptMessagesFromNonConnections: boolean;
+  /** Ponto escolhido no mapa (só a própria pessoa vê) e o nome que aparece na tela. */
+  passport: {
+    active: boolean;
+    city: string | null;
+    state: string | null;
+    label: string | null;
+    latitude: number | null;
+    longitude: number | null;
+  };
+  /** GPS compartilhado (a posição em si nunca volta pela API). */
+  gps: { active: boolean; updatedAt: string | null };
+  /** Distância máxima (10 a 200 km) a partir do ponto de partida. */
+  radiusKm: number;
+  /** De onde parte a busca: passaporte, GPS ou nenhum (sem filtro por distância). */
+  searchOrigin: { source: "PASSAPORTE" | "GPS" | "NENHUMA"; label: string | null };
+  profileLocation: { city: string | null; state: string | null };
+};
+
+export type AppSettingsUpdate = Partial<{
+  theme: AppSettings["theme"];
+  acceptMessagesFromNonConnections: boolean;
+  passport: {
+    active: boolean;
+    city?: string | null;
+    state?: string | null;
+    label?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+  };
+  radiusKm: number;
+  gps: { latitude: number; longitude: number };
+  clearGps: boolean;
+}>;
+
+export const RADIUS_MIN_KM = 10;
+export const RADIUS_MAX_KM = 200;
+
+/* ------------------------------------------------ mensagens de quem não é conexão */
+
+export type MessageRequestState = {
+  id: string;
+  status: "PENDENTE" | "ACEITA" | "RECUSADA";
+  mine: boolean;
+  /** Id da conversa em Mensagens, quando aceita. */
+  conversationId: string | null;
+};
+
+export type ContactStatus = {
+  /** Conversa da conexão firmada no matching (nulo se não houver). */
+  connectionConversationId: string | null;
+  acceptsRequests: boolean;
+  request: MessageRequestState | null;
+};
+
+export type MessageRequest = {
+  id: string;
+  fromUserId: number;
+  fromName: string;
+  fromRole: string;
+  fromType: "STARTUP" | "INVESTIDOR";
+  fromProfileId: string | null;
+  fromHasPhoto: boolean;
+  text: string;
+  sentAt: string;
 };
 
 export type ChatMessage = {
@@ -769,6 +842,46 @@ export const api = {
     },
     responder(conexaoId: string, decision: Decision): Promise<{ connectionId: number; status: string }> {
       return request(`/matchmaking/startup/pedidos/${conexaoId}/decisao`, { ...json({ decision }), auth: true });
+    },
+  },
+
+  configuracoes: {
+    ler(): Promise<AppSettings> {
+      return request<AppSettings>("/configuracoes", { auth: true });
+    },
+    /** Envia só o que mudou. */
+    salvar(dados: AppSettingsUpdate): Promise<AppSettings> {
+      return request<AppSettings>("/configuracoes", { ...sendJson("PUT", dados), auth: true });
+    },
+  },
+
+  localidades: {
+    /** Município de um ponto do mapa (pin do passaporte). Erro 404 no mar ou fora do Brasil. */
+    municipio(latitude: number, longitude: number): Promise<{ city: string; state: string }> {
+      return request<{ city: string; state: string }>(`/localidades/municipio?latitude=${latitude}&longitude=${longitude}`, { auth: true });
+    },
+    /** Centro de um município (para o mapa do passaporte voar até a cidade ou a capital do estado). */
+    centro(cidade: string, uf: string): Promise<{ latitude: number; longitude: number }> {
+      const query = `cidade=${encodeURIComponent(cidade)}&uf=${encodeURIComponent(uf)}`;
+      return request<{ latitude: number; longitude: number }>(`/localidades/centro?${query}`, { auth: true });
+    },
+  },
+
+  mensagensDiretas: {
+    situacao(userId: number | string): Promise<ContactStatus> {
+      return request<ContactStatus>(`/mensagens-diretas/contatos/${userId}`, { auth: true });
+    },
+    solicitar(userId: number, text: string): Promise<MessageRequestState> {
+      return request<MessageRequestState>("/mensagens-diretas", { ...json({ toUserId: userId, text }), auth: true });
+    },
+    solicitacoes(): Promise<MessageRequest[]> {
+      return request<MessageRequest[]>("/mensagens-diretas/solicitacoes", { auth: true });
+    },
+    aceitar(id: string): Promise<MessageRequestState> {
+      return request<MessageRequestState>(`/mensagens-diretas/solicitacoes/${id}/aceitar`, { method: "POST", auth: true });
+    },
+    recusar(id: string): Promise<MessageRequestState> {
+      return request<MessageRequestState>(`/mensagens-diretas/solicitacoes/${id}/recusar`, { method: "POST", auth: true });
     },
   },
 

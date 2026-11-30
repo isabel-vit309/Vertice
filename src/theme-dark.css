@@ -1,0 +1,194 @@
+/* Gerado por scripts/gerar-tema-escuro.py. Não edite à mão: rode o script de novo. */
+.dark { color-scheme: dark; }
+.dark body { background-color: #111418; color: #E6E8EB; }
+
+/* Classes comuns do Tailwind */
+.dark .bg-white { background-color: #1B1F24; }
+.dark .bg-red-50 { background-color: #3B1E1E; }
+.dark .text-red-700, .dark .text-red-600 { color: #F5A3A3; }
+.dark .hover\:bg-red-50:hover { background-color: #3B1E1E; }
+.dark .border-red-200, .dark .border-red-100, .dark .border-red-300 { border-color: #6B2E2E; }
+.dark .bg-green-50, .dark .bg-emerald-50 { background-color: #15301F; }
+.dark .text-green-700, .dark .text-green-800, .dark .text-emerald-700 { color: #86E0A8; }
+.dark .border-green-100 { border-color: #24503A; }
+.dark .bg-amber-50 { background-color: #33280F; }
+.dark .text-amber-700 { color: #F2C46B; }
+.dark .bg-slate-100 { background-color: #232930; }
+.dark .text-slate-600, .dark .text-slate-700, .dark .text-neutral-600, .dark .text-neutral-500 { color: #B4BAC0; }
+.dark .text-indigo-700 { color: #A5B4FC; }
+.dark .bg-black\/40, .dark .bg-black\/50 { background-color: rgb(0 0 0 / 0.65); }
+
+/* Logo (PNG com fundo branco): inverte para o texto ficar claro, gira a matiz para o símbolo
+   continuar laranja e "screen" some com o fundo, que virou preto. */
+.dark img[src*="VerticeLogo"] { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+
+/* Mapa do passaporte (Leaflet): escurece os blocos do mapa e os controles */
+.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+.dark .leaflet-container { background: #111418; }
+.dark .leaflet-bar a, .dark .leaflet-control-attribution { background-color: #1B1F24; color: #B4BAC0; border-color: #2E353D; }
+.dark .leaflet-control-attribution a { color: #F08C76; }
+
+/* Gráficos (cores em atributos SVG e estilos inline) */
+.dark svg [stroke="#EEF0F2"] { stroke: #2E353D; }
+.dark svg [stroke="#C9CED3"] { stroke: #4A525A; }
+.dark svg circle[stroke="#FFFFFF"] { stroke: #1B1F24; }
+.dark svg text[fill="#444444"] { fill: #E6E8EB; stroke: #1B1F24; }
+.dark svg [stroke="#2D5DB8"] { stroke: #5B8DEF; }
+.dark [style*="background: rgb(45, 93, 184)"] { background: #5B8DEF !important; }
+
+/* Cor do nome de cada autor nas comunidades (estilo inline) */
+.dark [style*="color: rgb(175, 80, 57)"] { color: #F08C76 !important; }
+.dark [style*="color: rgb(45, 93, 184)"] { color: #8AB4F8 !important; }
+.dark [style*="color: rgb(29, 122, 85)"] { color: #5FD3A0 !important; }
+.dark [style*="color: rgb(114, 80, 244)"] { color: #B4A0FF !important; }
+.dark [style*="color: rgb(181, 101, 29)"] { color: #F0B070 !important; }
+.dark [style*="color: rgb(163, 54, 111)"] { color: #F08CC0 !important; }
+
+/* Cores das classes encontradas nos componentes */
+.dark .bg-\[\#989da1\] { background-color: #3A4149; }
+.dark .bg-\[\#C9CED3\] { background-color: #3A4149; }
+.dark .bg-\[\#E8F6EF\] { background-color: #183E2B; }
+.dark .bg-\[\#EAF2FF\] { background-color: #142643; }
+.dark .bg-\[\#ECECEC\] { background-color: #232930; }
+.dark .bg-\[\#efb5ad\] { background-color: #772D22; }
+.dark .bg-\[\#F0F2F4\] { background-color: #232930; }
+.dark .bg-\[\#F2F2F2\] { background-color: #232930; }
+.dark .bg-\[\#f3f3f3\] { background-color: #232930; }
+.dark .disabled\:bg-\[\#f3f3f3\]:disabled { background-color: #232930; }
+.dark .bg-\[\#F3F4F6\] { background-color: #232930; }
+.dark .bg-\[\#F3F6F8\] { background-color: #232930; }
+.dark .bg-\[\#F59B8E\] { background-color: #772D22; }
+.dark .bg-\[\#F5DDD3\] { background-color: #773B22; }
+.dark .disabled\:bg-\[\#F5F5F5\]:disabled { background-color: #232930; }
+.dark .hover\:bg-\[\#F5F5F5\]:hover { background-color: #232930; }
+.dark .bg-\[\#F5F7F8\] { background-color: #232930; }
+.dark .bg-\[\#F5F8FA\] { background-color: #111418; }
+.dark .bg-\[\#F7C7BE\] { background-color: #773022; }
+.dark .hover\:bg-\[\#F7F7F7\]:hover { background-color: #232930; }
+.dark .bg-\[\#F7F9FA\] { background-color: #232930; }
+.dark .bg-\[\#f7fafc\] { background-color: #232930; }
+.dark .bg-\[\#F8E3DA\] { background-color: #773C22; }
+.dark .bg-\[\#FAF5F2\] { background-color: #3F2718; }
+.dark .bg-\[\#FAF7F5\] { background-color: #232930; }
+.dark .bg-\[\#faf9f7\] { background-color: #232930; }
+.dark .hover\:bg-\[\#FAFAFA\]:hover { background-color: #232930; }
+.dark .bg-\[\#FAFBFC\] { background-color: #232930; }
+.dark .bg-\[\#FBE0DB\] { background-color: #773022; }
+.dark .bg-\[\#FBF8EF\] { background-color: #433714; }
+.dark .bg-\[\#FCE3DA\] { background-color: #432014; }
+.dark .bg-\[\#fcfcfc\] { background-color: #232930; }
+.dark .bg-\[\#FEEFE9\] { background-color: #432114; }
+.dark .hover\:bg-\[\#FFEFEB\]:hover { background-color: #431D14; }
+.dark .bg-\[\#FFF1EB\] { background-color: #432214; }
+.dark .bg-\[\#FFF1EE\] { background-color: #431C14; }
+.dark .hover\:bg-\[\#FFF1EE\]:hover { background-color: #431C14; }
+.dark .hover\:bg-\[\#fff1ee\]:hover { background-color: #431C14; }
+.dark .hover\:bg-\[\#fff2e9\]:hover { background-color: #432714; }
+.dark .bg-\[\#FFF2EC\] { background-color: #432314; }
+.dark .focus-visible\:bg-\[\#fff2ed\]:focus-visible { background-color: #432114; }
+.dark .hover\:bg-\[\#fff2ed\]:hover { background-color: #432114; }
+.dark .bg-\[\#FFF2EF\] { background-color: #431C14; }
+.dark .hover\:bg-\[\#FFF2EF\]:hover { background-color: #431C14; }
+.dark .bg-\[\#FFF4F1\] { background-color: #431E14; }
+.dark .hover\:bg-\[\#FFF4F1\]:hover { background-color: #431E14; }
+.dark .bg-\[\#fff5ef\] { background-color: #432514; }
+.dark .bg-\[\#FFF5F1\] { background-color: #432114; }
+.dark .bg-\[\#FFF5F2\] { background-color: #431F14; }
+.dark .hover\:bg-\[\#fff7f2\]:hover { background-color: #432614; }
+.dark .bg-\[\#FFF7F5\] { background-color: #431D14; }
+.dark .hover\:bg-\[\#FFF7F5\]:hover { background-color: #431D14; }
+.dark .hover\:bg-\[\#FFF8F5\]:hover { background-color: #432214; }
+.dark .bg-\[\#FFF8F6\] { background-color: #431E14; }
+.dark .hover\:bg-\[\#FFF9F7\]:hover { background-color: #431F14; }
+.dark .bg-\[\#FFFAF8\] { background-color: #232930; }
+.dark .hover\:bg-\[\#fffaf8\]:hover { background-color: #232930; }
+.dark .hover\:bg-\[\#FFFCFA\]:hover { background-color: #232930; }
+.dark .border-\[\#7f8589\] { border-color: #4A525A; }
+.dark .hover\:border-\[\#cf907e\]:hover { border-color: #4A525A; }
+.dark .border-\[\#d2d6d8\] { border-color: #2E353D; }
+.dark .border-\[\#d3d3d3\] { border-color: #2E353D; }
+.dark .border-\[\#D5D5D5\] { border-color: #2E353D; }
+.dark .border-\[\#d5d5d5\] { border-color: #2E353D; }
+.dark .border-\[\#D6DADC\] { border-color: #2E353D; }
+.dark .border-\[\#d7d7d7\] { border-color: #2E353D; }
+.dark .border-\[\#D8D8D8\] { border-color: #2E353D; }
+.dark .border-\[\#d9d0c8\] { border-color: #2E353D; }
+.dark .border-\[\#DADDE0\] { border-color: #2E353D; }
+.dark .border-\[\#DCDCDC\] { border-color: #2E353D; }
+.dark .border-\[\#DDDDDD\] { border-color: #2E353D; }
+.dark .border-\[\#ded7d0\] { border-color: #2E353D; }
+.dark .border-\[\#E0E0E0\] { border-color: #2E353D; }
+.dark .border-\[\#E0E3E6\] { border-color: #2E353D; }
+.dark .border-\[\#e3e3e3\] { border-color: #2E353D; }
+.dark .border-\[\#E5E5E5\] { border-color: #2E353D; }
+.dark .border-\[\#E5E7EB\] { border-color: #2E353D; }
+.dark .border-\[\#E6E1D3\] { border-color: #2E353D; }
+.dark .border-\[\#E6E6E6\] { border-color: #2E353D; }
+.dark .border-\[\#e7e1db\] { border-color: #2E353D; }
+.dark .border-\[\#E7E7E7\] { border-color: #2E353D; }
+.dark .border-\[\#e9e9e9\] { border-color: #2E353D; }
+.dark .border-\[\#e9ecee\] { border-color: #2E353D; }
+.dark .border-\[\#EAEAEA\] { border-color: #2E353D; }
+.dark .border-\[\#ebe5df\] { border-color: #2E353D; }
+.dark .border-\[\#ECECEC\] { border-color: #2E353D; }
+.dark .border-\[\#ECEFF1\] { border-color: #2E353D; }
+.dark .border-\[\#EEEEEE\] { border-color: #2E353D; }
+.dark .border-\[\#EEF0F2\] { border-color: #2E353D; }
+.dark .border-\[\#efdbcf\] { border-color: #6B3E24; }
+.dark .border-\[\#F0F0F0\] { border-color: #2E353D; }
+.dark .border-\[\#F1E3DF\] { border-color: #2E353D; }
+.dark .border-\[\#F3C9BF\] { border-color: #6F2F20; }
+.dark .border-\[\#F3C9C1\] { border-color: #6F2D20; }
+.dark .border-\[\#F3D5CC\] { border-color: #6F3220; }
+.dark .border-\[\#F3F4F6\] { border-color: #2E353D; }
+.dark .divide-\[\#DADADA\] > * { border-color: #2E353D; }
+.dark .divide-\[\#DDDDDD\] > * { border-color: #2E353D; }
+.dark .divide-\[\#ECECEC\] > * { border-color: #2E353D; }
+.dark .divide-\[\#EEEEEE\] > * { border-color: #2E353D; }
+.dark .divide-\[\#F0F0F0\] > * { border-color: #2E353D; }
+.dark .text-\[\#111111\] { color: #ECEEF0; }
+.dark .text-\[\#151515\] { color: #ECEEF0; }
+.dark .text-\[\#1D7A55\] { color: #90DFC0; }
+.dark .text-\[\#222222\] { color: #ECEEF0; }
+.dark .text-\[\#241e1b\] { color: #ECEEF0; }
+.dark .text-\[\#252525\] { color: #ECEEF0; }
+.dark .text-\[\#2D5DB8\] { color: #90ABDF; }
+.dark .text-\[\#302722\] { color: #D7DADD; }
+.dark .text-\[\#303030\] { color: #D7DADD; }
+.dark .text-\[\#333333\] { color: #D7DADD; }
+.dark .text-\[\#444444\] { color: #D7DADD; }
+.dark .text-\[\#4A4A4A\] { color: #B4BAC0; }
+.dark .text-\[\#555555\] { color: #B4BAC0; }
+.dark .text-\[\#555b5f\] { color: #B4BAC0; }
+.dark .text-\[\#5C5440\] { color: #C4BDAB; }
+.dark .text-\[\#5d5d5d\] { color: #B4BAC0; }
+.dark .text-\[\#5e5e5e\] { color: #B4BAC0; }
+.dark .text-\[\#626262\] { color: #B4BAC0; }
+.dark .text-\[\#635c56\] { color: #B4BAC0; }
+.dark .text-\[\#666666\] { color: #B4BAC0; }
+.dark .text-\[\#686868\] { color: #B4BAC0; }
+.dark .text-\[\#6F6F6F\] { color: #9AA1A8; }
+.dark .text-\[\#707070\] { color: #9AA1A8; }
+.dark .text-\[\#747474\] { color: #9AA1A8; }
+.dark .text-\[\#777777\] { color: #9AA1A8; }
+.dark .placeholder\:text-\[\#777777\]::placeholder { color: #9AA1A8; }
+.dark .text-\[\#808080\] { color: #9AA1A8; }
+.dark .text-\[\#858585\] { color: #9AA1A8; }
+.dark .text-\[\#883018\] { color: #DFA190; }
+.dark .text-\[\#888888\] { color: #9AA1A8; }
+.dark .text-\[\#8A8A8A\] { color: #9AA1A8; }
+.dark .placeholder\:text-\[\#909090\]::placeholder { color: #9AA1A8; }
+.dark .text-\[\#999999\] { color: #9AA1A8; }
+.dark .placeholder\:text-\[\#999999\]::placeholder { color: #9AA1A8; }
+.dark .placeholder\:text-\[\#9A9A9A\]::placeholder { color: #9AA1A8; }
+.dark .text-\[\#9e3015\] { color: #DFA090; }
+.dark .text-\[\#A0A0A0\] { color: #7C838A; }
+.dark .text-\[\#AAAAAA\] { color: #7C838A; }
+.dark .text-\[\#AF5039\] { color: #DCA193; }
+.dark .text-\[\#B42318\] { color: #DF9690; }
+.dark .text-\[\#B94D35\] { color: #DF9F90; }
+.dark .text-\[\#B9573E\] { color: #DBA294; }
+.dark .text-\[\#BBBBBB\] { color: #7C838A; }
+.dark .text-\[\#C2412F\] { color: #DF9A90; }
+.dark .text-\[\#C2432F\] { color: #DF9B90; }
+.dark .text-\[\#CCCCCC\] { color: #7C838A; }

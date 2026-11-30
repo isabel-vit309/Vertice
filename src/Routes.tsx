@@ -21,6 +21,7 @@ import SCrescimento from "./Startups/Pages/SCrescimento";
 import ITimeline from "./Investors/Pages/ITimeline";
 import STimeline from "./Startups/Pages/STimeline";
 import { PublicInvestorPage, PublicStartupPage } from "./components/PublicProfilePages";
+import SettingsPage from "./components/SettingsPage";
 import {
   InvestorLoginRoute,
   InvestorRegisterRoute,
@@ -57,6 +58,7 @@ export default function AppRoutes() {
           <Route path="meetings" element={<IMeetings />} />
           <Route path="conections" element={<IConections />} />
           <Route path="timeline" element={<ITimeline />} />
+          <Route path="configuracoes" element={<SettingsPage viewer="investor" />} />
           <Route path="perfis/investidor/:userId" element={<PublicInvestorPage viewer="investor" />} />
           <Route path="comunidades" element={<IComunidades />} />
         </Route>
@@ -78,6 +80,7 @@ export default function AppRoutes() {
           <Route path="conections" element={<SConections />} />
           <Route path="crescimento" element={<SCrescimento />} />
           <Route path="timeline" element={<STimeline />} />
+          <Route path="configuracoes" element={<SettingsPage viewer="startup" />} />
           <Route path="perfis/investidor/:userId" element={<PublicInvestorPage viewer="startup" />} />
           <Route path="perfis/startup/:id" element={<PublicStartupPage />} />
           <Route path="comunidades" element={<SComunidades />} />

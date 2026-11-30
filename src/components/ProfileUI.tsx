@@ -212,18 +212,27 @@ export function Dialog({
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
+  // onClose costuma ser uma função nova a cada render da página: guardada numa ref, para o efeito
+  // abaixo rodar só ao abrir (senão o foco voltava para o primeiro botão a cada atualização da página).
+  const fechar = useRef(onClose);
+  fechar.current = onClose;
+
   useEffect(() => {
     // Se um campo interno já tratou o Esc (ex.: fechar a lista de segmentos), a janela continua aberta.
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && !event.defaultPrevented && onClose();
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && !event.defaultPrevented && fechar.current();
     document.addEventListener("keydown", onKey);
-    panel.current?.querySelector<HTMLElement>("input, textarea, button")?.focus();
+    // Foco inicial: o campo marcado com data-autofocus ou o primeiro campo/botão da janela.
+    (
+      panel.current?.querySelector<HTMLElement>("[data-autofocus]") ??
+      panel.current?.querySelector<HTMLElement>("input, textarea, button")
+    )?.focus();
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
     };
-  }, [onClose]);
+  }, []);
 
   return (
     // A janela nunca encosta nas bordas: 16 px no celular, 32 px a partir do tablet e 48 px

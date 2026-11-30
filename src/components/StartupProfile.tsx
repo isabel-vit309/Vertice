@@ -197,11 +197,14 @@ export function StartupProfileView({
   owner = false,
   onEdit,
   onProfileChange,
+  actions,
 }: {
   profile: StartupProfile;
   owner?: boolean;
   onEdit?: () => void;
   onProfileChange?: (profile: StartupProfile) => void;
+  /** Ações no cabeçalho de quem visita o perfil (ex.: Enviar mensagem). */
+  actions?: React.ReactNode;
 }) {
   const local = [profile.city, profile.state].filter(Boolean).join(" - ");
   const information = [
@@ -247,6 +250,7 @@ export function StartupProfileView({
             <FiEdit2 aria-hidden="true" /> Editar perfil
           </button>
         )}
+        {actions && <div className="w-full sm:w-auto sm:self-start">{actions}</div>}
       </header>
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">

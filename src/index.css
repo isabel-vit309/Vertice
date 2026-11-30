@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./theme-dark.css";
 
 body {
   margin: 0;
@@ -50,4 +51,28 @@ body {
 .deck-speed-b { animation: deck-speed-b 380ms cubic-bezier(0.76, 0, 0.24, 1); }
 @media (prefers-reduced-motion: reduce) {
   .deck-speed-a, .deck-speed-b { animation: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Passaporte no Matching: radar de procura (ondas saindo do ponto e feixe girando).
+   --------------------------------------------------------------------------- */
+@keyframes radar-onda {
+  from { transform: scale(0.25); opacity: 0.7; }
+  to { transform: scale(1); opacity: 0; }
+}
+@keyframes radar-giro {
+  to { transform: rotate(360deg); }
+}
+.radar-anel {
+  animation: radar-onda 2.1s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+.radar-anel-2 { animation-delay: 0.7s; }
+.radar-anel-3 { animation-delay: 1.4s; }
+.radar-feixe {
+  background: conic-gradient(from 0deg, rgba(239, 89, 72, 0.35), rgba(239, 89, 72, 0) 70deg);
+  animation: radar-giro 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .radar-anel, .radar-feixe { animation: none; }
+  .radar-anel { opacity: 0.25; }
 }

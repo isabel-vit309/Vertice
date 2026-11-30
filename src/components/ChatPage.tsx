@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import UserPhoto from "./Avatar";
 import type { FormEvent, ReactNode } from "react";
-import { FiArrowLeft, FiCalendar, FiMessageSquare } from "react-icons/fi";
+import { FiArrowLeft, FiCalendar, FiCheck, FiInbox, FiMessageSquare, FiX } from "react-icons/fi";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import InviteDialog from "./InviteDialog";
 import MeetingCard from "./MeetingCard";
 import { ApiError, api } from "../services/api";
-import type { ChatMessage, Conversation, Meeting } from "../services/api";
+import type { ChatMessage, Conversation, Meeting, MessageRequest } from "../services/api";
 
 /** Novas mensagens são buscadas a cada 5 s enquanto a aba está visível. */
 const POLL_MS = 5000;
@@ -63,6 +63,10 @@ export default function ChatPage({ sidebar, viewer }: ChatPageProps) {
   const [error, setError] = useState("");
   const [mobileChatOpen, setMobileChatOpen] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
+  // Solicitações de mensagem de quem não é conexão ("spam"): aceitar ou recusar.
+  const [requests, setRequests] = useState<MessageRequest[]>([]);
+  const [showRequests, setShowRequests] = useState(params.get("aba") === "solicitacoes");
+  const [answering, setAnswering] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
   const lastCount = useRef(0);
 
@@ -112,9 +116,37 @@ export default function ChatPage({ sidebar, viewer }: ChatPageProps) {
     [handleAuthError],
   );
 
+  const loadRequests = useCallback(async () => {
+    try {
+      setRequests(await api.mensagensDiretas.solicitacoes());
+    } catch {
+      // a caixa de solicitações é secundária: falhas não bloqueiam as conversas
+    }
+  }, []);
+
   useEffect(() => {
     void loadConversations();
-  }, [loadConversations]);
+    void loadRequests();
+  }, [loadConversations, loadRequests]);
+
+  async function answer(request: MessageRequest, accept: boolean) {
+    setAnswering(request.id);
+    setError("");
+    try {
+      const result = accept ? await api.mensagensDiretas.aceitar(request.id) : await api.mensagensDiretas.recusar(request.id);
+      setRequests((current) => current.filter((item) => item.id !== request.id));
+      if (accept && result.conversationId) {
+        await loadConversations();
+        setShowRequests(false);
+        setParams({ conversa: result.conversationId }, { replace: true });
+        setMobileChatOpen(true);
+      }
+    } catch (err) {
+      if (!handleAuthError(err)) setLoadError(err instanceof Error ? err.message : "Não foi possível responder a solicitação.");
+    } finally {
+      setAnswering(null);
+    }
+  }
 
   useEffect(() => {
     if (!active) return;
@@ -128,10 +160,11 @@ export default function ChatPage({ sidebar, viewer }: ChatPageProps) {
     const timer = window.setInterval(() => {
       if (document.visibilityState !== "visible") return;
       void loadConversations();
+      void loadRequests();
       if (active) void loadMessages(active.id);
     }, POLL_MS);
     return () => window.clearInterval(timer);
-  }, [active, loadConversations, loadMessages]);
+  }, [active, loadConversations, loadMessages, loadRequests]);
 
   // Rola até o fim quando chegam mensagens novas.
   useEffect(() => {
@@ -212,8 +245,69 @@ export default function ChatPage({ sidebar, viewer }: ChatPageProps) {
                 mobileChatOpen ? "hidden lg:block" : "block",
               ].join(" ")}
             >
-              {loading && <p className="p-5 text-xs text-[#888888]">Carregando conversas...</p>}
-              {!loading && conversations.length === 0 && (
+              <button
+                type="button"
+                onClick={() => setShowRequests((open) => !open)}
+                aria-expanded={showRequests}
+                className="flex w-full items-center justify-between gap-2 border-b border-[#E7E7E7] px-4 py-3 text-left text-[11px] font-medium text-[#555555] transition hover:bg-[#FFF7F5] hover:text-[#EF5948]"
+              >
+                <span className="flex items-center gap-2">
+                  {showRequests ? <FiArrowLeft aria-hidden="true" /> : <FiInbox aria-hidden="true" />}
+                  {showRequests ? "Voltar para conversas" : "Solicitações de mensagem"}
+                </span>
+                {!showRequests && requests.length > 0 && (
+                  <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#EF5948] px-1 text-[9px] font-semibold text-white" aria-label={`${requests.length} solicitações`}>
+                    {requests.length}
+                  </span>
+                )}
+              </button>
+              {showRequests && (
+                <div aria-label="Solicitações de mensagem" role="region">
+                  <p className="px-4 pb-2 pt-3 text-[10px] leading-relaxed text-[#888888]">
+                    Mensagens de perfis sem conexão com você. Aceite para conversar ou recuse.
+                  </p>
+                  {requests.length === 0 && <p className="px-4 py-4 text-xs text-[#999999]">Nenhuma solicitação no momento.</p>}
+                  <ul>
+                    {requests.map((request) => (
+                      <li key={request.id} className="border-b border-[#E7E7E7] px-4 py-4">
+                        <div className="flex items-start gap-3">
+                          <Avatar name={request.fromName} userId={request.fromUserId} hasPhoto={request.fromHasPhoto} />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-baseline justify-between gap-2">
+                              <p className="truncate text-xs font-medium">{request.fromName}</p>
+                              <span className="shrink-0 text-[9px] text-[#999999]">{formatPreviewDate(request.sentAt)}</span>
+                            </div>
+                            <p className="text-[9px] text-[#888888]">{request.fromRole}</p>
+                            <p className="mt-1.5 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-[#555555]">{request.text}</p>
+                            <div className="mt-2.5 flex gap-2">
+                              <button
+                                type="button"
+                                disabled={answering === request.id}
+                                onClick={() => void answer(request, true)}
+                                aria-label={`Aceitar solicitação de ${request.fromName}`}
+                                className="flex items-center gap-1 rounded-md bg-[#EF5948] px-3 py-1.5 text-[10px] font-medium text-white transition hover:bg-[#DA4939] disabled:opacity-60"
+                              >
+                                <FiCheck aria-hidden="true" /> Aceitar
+                              </button>
+                              <button
+                                type="button"
+                                disabled={answering === request.id}
+                                onClick={() => void answer(request, false)}
+                                aria-label={`Recusar solicitação de ${request.fromName}`}
+                                className="flex items-center gap-1 rounded-md border border-[#D8D8D8] px-3 py-1.5 text-[10px] font-medium text-[#555555] transition hover:border-[#EF5948] hover:text-[#EF5948] disabled:opacity-60"
+                              >
+                                <FiX aria-hidden="true" /> Recusar
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {!showRequests && loading && <p className="p-5 text-xs text-[#888888]">Carregando conversas...</p>}
+              {!showRequests && !loading && conversations.length === 0 && (
                 <div className="p-5 text-xs leading-relaxed text-[#888888]">
                   <p>Nenhuma conversa ainda.</p>
                   <p className="mt-2">
@@ -224,7 +318,7 @@ export default function ChatPage({ sidebar, viewer }: ChatPageProps) {
                   </p>
                 </div>
               )}
-              <ul>
+              <ul hidden={showRequests}>
                 {conversations.map((conversation) => {
                   const isActive = conversation.id === active?.id;
                   return (
@@ -297,7 +391,7 @@ export default function ChatPage({ sidebar, viewer }: ChatPageProps) {
                       <h2 className="truncate text-xs font-medium">{active.name}</h2>
                       <p className="mt-0.5 text-[9px] text-[#777777]">{active.role}</p>
                     </div>
-                    {viewer === "investor" && (
+                    {viewer === "investor" && active.kind !== "DIRETA" && (
                       <button
                         type="button"
                         onClick={() => setInviteOpen(true)}

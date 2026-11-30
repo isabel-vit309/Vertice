@@ -52,6 +52,10 @@ type MatchDeckProps = {
   onDecision: (item: DeckItem, decision: DeckDecision) => Promise<void>;
   /** Abre os detalhes do cartão (análise completa, dossiê). */
   onDetails?: (item: DeckItem) => void;
+  /** Botão ao lado do título (ex.: passaporte). */
+  headerAction?: ReactNode;
+  /** Quando presente, ocupa o lugar dos cartões (ex.: animação de procura do passaporte). */
+  overlay?: ReactNode;
   detailsLabel?: string;
 };
 
@@ -101,6 +105,8 @@ export default function MatchDeck({
   items,
   loading = false,
   loadError = "",
+  headerAction,
+  overlay,
   acceptLabel,
   rejectLabel,
   acceptedMessage,
@@ -203,20 +209,25 @@ export default function MatchDeck({
 
       <main className="md:ml-48">
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-8 lg:px-10">
-          <header>
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
-            <p className="mt-2 text-xs leading-relaxed text-[#666666] sm:text-sm">{subtitle}</p>
+          <header className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h1>
+              <p className="mt-2 text-xs leading-relaxed text-[#666666] sm:text-sm">{subtitle}</p>
+            </div>
+            {headerAction}
           </header>
 
           {notice}
 
-          {loading && (
+          {overlay}
+
+          {!overlay && loading && (
             <p role="status" className="mt-16 text-center text-sm text-[#777777]">
               Carregando...
             </p>
           )}
 
-          {!loading && loadError && (
+          {!overlay && !loading && loadError && (
             <p
               role="alert"
               className="mx-auto mt-10 max-w-md rounded-lg bg-red-50 px-4 py-3 text-center text-sm text-red-700"
@@ -225,7 +236,7 @@ export default function MatchDeck({
             </p>
           )}
 
-          {!loading && !loadError && total > 0 && (
+          {!overlay && !loading && !loadError && total > 0 && (
             <section
               aria-label={title}
               aria-roledescription="carrossel"
@@ -433,7 +444,7 @@ export default function MatchDeck({
             </section>
           )}
 
-          {!loading && !loadError && total === 0 && (
+          {!overlay && !loading && !loadError && total === 0 && (
             <section className="mx-auto mt-16 max-w-md rounded-xl border border-[#ECECEC] bg-white px-6 py-12 text-center shadow-sm">
               <FiLink size={30} aria-hidden="true" className="mx-auto mb-4 text-[#EF5948]" />
               <h2 className="text-lg font-medium">{emptyTitle}</h2>

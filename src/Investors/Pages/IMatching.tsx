@@ -7,6 +7,8 @@ import { useNavigate } from "react-router-dom";
 import ISidebar from "../../components/ISidebar";
 import MatchDeck from "../../components/MatchDeck";
 import type { DeckItem } from "../../components/MatchDeck";
+import { PassportButton, SearchingRadar, procurar } from "../../components/passport/MatchingPassport";
+import type { Procura } from "../../components/passport/MatchingPassport";
 import { ApiError, api, formatarTicket } from "../../services/api";
 import type { Dossier, MatchCard, MatchQueue } from "../../services/api";
 
@@ -195,6 +197,7 @@ export default function IMatching() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [details, setDetails] = useState<MatchCard | null>(null);
+  const [procura, setProcura] = useState<Procura | null>(null);
   const polls = useRef(0);
 
   const load = useCallback(
@@ -239,6 +242,20 @@ export default function IMatching() {
     return () => window.clearTimeout(timer);
   }, [pending, queue, load]);
 
+  /** Depois de ativar/alterar o passaporte: recarrega a fila do zero e diz quantas startups vieram. */
+  const recarregar = useCallback(async () => {
+    try {
+      const next = await api.matching.fila();
+      polls.current = 0;
+      setQueue(next);
+      setLoadError("");
+      return next.items.length;
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : "Não foi possível carregar o matching.");
+      return 0;
+    }
+  }, []);
+
   const criteria = queue?.criteria;
   const notice = queue && criteria && (
     <div className="mt-4 rounded-lg border border-[#ECECEC] bg-white px-4 py-3 text-[11px] leading-relaxed text-[#666666]">
@@ -268,6 +285,8 @@ export default function IMatching() {
         title="Matching"
         subtitle="Startups que combinam com seu perfil de investidor"
         notice={notice}
+        headerAction={<PassportButton onChange={(settings) => void procurar(settings, recarregar, setProcura)} />}
+        overlay={procura && <SearchingRadar procura={procura} alvo="startups" />}
         items={(queue?.items ?? []).map(toDeckItem)}
         loading={loading}
         loadError={loadError}

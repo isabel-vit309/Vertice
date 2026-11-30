@@ -16,5 +16,5 @@ const navigation = [
 ];
 
 export default function SSidebar() {
-  return <PortalSidebar navigation={navigation} home="/startups/perfil" loginPath="/startups/login" papel="STARTUP" />;
+  return <PortalSidebar navigation={navigation} home="/startups/perfil" loginPath="/startups/login" settingsPath="/startups/configuracoes" papel="STARTUP" />;
 }

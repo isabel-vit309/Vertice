@@ -1,5 +1,6 @@
 // Visualização do perfil de um investidor: o próprio (com dados da conta e botão de editar)
 // ou o público, visto por outros usuários (sem CPF, CNPJ e e-mail).
+import type { ReactNode } from "react";
 import { FiEdit2, FiExternalLink } from "react-icons/fi";
 
 import { InfoList, Paragraph, ProfileCard, ProfilePhoto, cardClass, outlineButton } from "./ProfileUI";
@@ -17,7 +18,18 @@ function LinkedIn({ url }: { url: string }) {
   );
 }
 
-export function InvestorProfileView({ profile, owner = false, onEdit }: { profile: InvestorProfile; owner?: boolean; onEdit?: () => void }) {
+export function InvestorProfileView({
+  profile,
+  owner = false,
+  onEdit,
+  actions,
+}: {
+  profile: InvestorProfile;
+  owner?: boolean;
+  onEdit?: () => void;
+  /** Ações no cabeçalho de quem visita o perfil (ex.: Enviar mensagem). */
+  actions?: ReactNode;
+}) {
   const local = [profile.city, profile.state].filter(Boolean).join(" - ");
   return (
     <>
@@ -36,6 +48,7 @@ export function InvestorProfileView({ profile, owner = false, onEdit }: { profil
             <FiEdit2 aria-hidden="true" /> Editar perfil
           </button>
         )}
+        {actions && <div className="w-full sm:w-auto sm:self-start">{actions}</div>}
       </header>
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
