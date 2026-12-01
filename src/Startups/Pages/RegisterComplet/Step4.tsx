@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import SSidebar from "../../../components/SSidebar";
+import { TERMOS_PATH } from "../../../services/api";
 
 export type StartupStep4Values = {
   terms: boolean;
@@ -18,9 +19,9 @@ type Step4Props = {
 };
 
 const initialValues: StartupStep4Values = {
-  terms: true,
-  privacy: true,
-  dataProcessing: true,
+  terms: false,
+  privacy: false,
+  dataProcessing: false,
 };
 
 function ProgressSteps() {
@@ -117,14 +118,14 @@ export default function Step4({ onBack, onNext, defaultValues, submitError, isSu
               <span>
                 Li e aceito os{" "}
                 <a
-                  href="/termos-de-uso"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                  }}
+                  href={TERMOS_PATH}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => event.stopPropagation()}
                   className="text-[#ef5d4d] underline underline-offset-2"
                 >
                   Termos de Uso
+                  <span className="sr-only"> (abre em nova aba)</span>
                 </a>
               </span>
             </label>
@@ -149,14 +150,14 @@ export default function Step4({ onBack, onNext, defaultValues, submitError, isSu
               <span>
                 Li e concordo com a{" "}
                 <a
-                  href="/politica-de-privacidade"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                  }}
+                  href={TERMOS_PATH}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => event.stopPropagation()}
                   className="text-[#ef5d4d] underline underline-offset-2"
                 >
                   Política de Privacidade
+                  <span className="sr-only"> (abre em nova aba)</span>
                 </a>
               </span>
             </label>

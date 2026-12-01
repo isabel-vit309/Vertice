@@ -544,6 +544,39 @@ export type InvitePayload = {
   location?: string;
 };
 
+/* ------------------------------------------------------------------ termos */
+
+/** Contrato de Adesão vigente (GET /politica-privacidade). `conteudo` vem em Markdown simples. */
+export type Termos = {
+  versao: string;
+  dataVersao: string;
+  titulo: string;
+  formato: string;
+  conteudo: string;
+  aceiteObrigatorio: boolean;
+};
+
+/** Aceite do usuário logado (GET/POST /politica-privacidade/aceite). */
+export type StatusTermos = {
+  versaoAtual: string;
+  dataVersao: string;
+  versaoAceita: string | null;
+  aceitoEm: string | null;
+  precisaAceitar: boolean;
+};
+
+/** Página com o texto completo dos termos (abre em outra aba nos links do cadastro e do aviso). */
+export const TERMOS_PATH = "/termos";
+
+// O backend responde 428 a quem ainda não aceitou a versão vigente dos termos. Quem estiver
+// ouvindo (o aviso de atualização) abre a janela de aceite.
+const termosPendentesListeners = new Set<() => void>();
+
+export function onTermosPendentes(listener: () => void): () => void {
+  termosPendentesListeners.add(listener);
+  return () => termosPendentesListeners.delete(listener);
+}
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -564,6 +597,7 @@ const fallbackMessages: Record<number, string> = {
   404: "Recurso não encontrado.",
   409: "Já existe um cadastro com este e-mail.",
   413: "Arquivo excede o limite permitido.",
+  428: "Nossos Termos de Uso mudaram. Aceite a nova versão para continuar.",
 };
 
 async function request<T>(
@@ -598,6 +632,7 @@ async function request<T>(
     }
 
     if (auth && response.status === 401) clearSession();
+    if (auth && response.status === 428) termosPendentesListeners.forEach((listener) => listener());
 
     throw new ApiError(
       response.status,
@@ -628,6 +663,7 @@ async function requestFile(path: string): Promise<{ blob: Blob; fileName: string
   }
   if (!response.ok) {
     if (response.status === 401) clearSession();
+    if (response.status === 428) termosPendentesListeners.forEach((listener) => listener());
     throw new ApiError(response.status, fallbackMessages[response.status] || "Erro inesperado no servidor.");
   }
   const disposition = response.headers.get("Content-Disposition") ?? "";
@@ -750,6 +786,20 @@ export const api = {
     const form = formData(payload);
     form.append("photo", photo);
     return request<CadastroResponse>("/auth/cadastro/investidor", { method: "POST", body: form });
+  },
+
+  termos: {
+    /** Texto vigente (público). */
+    texto(): Promise<Termos> {
+      return request<Termos>("/politica-privacidade");
+    },
+    status(): Promise<StatusTermos> {
+      return request<StatusTermos>("/politica-privacidade/aceite", { auth: true });
+    },
+    /** Aceita a versão informada (precisa ser a vigente). */
+    aceitar(versao: string): Promise<StatusTermos> {
+      return request<StatusTermos>("/politica-privacidade/aceite", { ...json({ versao }), auth: true });
+    },
   },
 
   perfil: {

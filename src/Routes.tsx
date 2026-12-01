@@ -31,6 +31,7 @@ import {
   StartupStepRoute,
 } from "./integration/AuthRoutes";
 import LandingPage from "./LandingPage";
+import TermsPage from "./components/terms/TermsPage";
 
 export default function AppRoutes() {
   const { pathname } = useLocation();
@@ -40,6 +41,11 @@ export default function AppRoutes() {
         <Route path="/" element={<Navigate to="/home" replace />} />
 
         <Route path="home" element={<LandingPage />} />
+
+        {/* Contrato de Adesão (Termos de Uso + Política de Privacidade): um só documento. */}
+        <Route path="termos" element={<TermsPage />} />
+        <Route path="termos-de-uso" element={<Navigate to="/termos" replace />} />
+        <Route path="politica-de-privacidade" element={<Navigate to="/termos" replace />} />
 
         <Route path="investors">
           <Route index element={<Navigate to="login" replace />} />

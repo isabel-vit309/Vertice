@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import ISidebar from "../../../components/ISidebar";
+import { TERMOS_PATH } from "../../../services/api";
 
 export type InvestorStep3Values = {
   terms: boolean;
@@ -18,9 +19,9 @@ type Step3Props = {
 };
 
 const initialValues: InvestorStep3Values = {
-  terms: true,
-  privacy: true,
-  dataProcessing: true,
+  terms: false,
+  privacy: false,
+  dataProcessing: false,
 };
 
 function ProgressSteps() {
@@ -137,14 +138,14 @@ export default function Step3({ onBack, onNext, defaultValues, submitError, isSu
             >
               Li e aceito os{" "}
               <a
-                href="/termos-de-uso"
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                }}
+                href={TERMOS_PATH}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => event.stopPropagation()}
                 className="text-[#ef5d4d] underline underline-offset-2"
               >
                 Termos de Uso
+                <span className="sr-only"> (abre em nova aba)</span>
               </a>
             </ConsentCheckbox>
 
@@ -157,14 +158,14 @@ export default function Step3({ onBack, onNext, defaultValues, submitError, isSu
             >
               Li e concordo com a{" "}
               <a
-                href="/politica-de-privacidade"
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                }}
+                href={TERMOS_PATH}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => event.stopPropagation()}
                 className="text-[#ef5d4d] underline underline-offset-2"
               >
                 Política de Privacidade
+                <span className="sr-only"> (abre em nova aba)</span>
               </a>
             </ConsentCheckbox>
 
